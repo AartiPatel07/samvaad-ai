@@ -2,10 +2,12 @@
 
 **Let your documents speak.**
 
+Live app: https://samvaad-ai-flame.vercel.app
+
 A document question-answering app built with Retrieval-Augmented Generation (RAG).
 Upload PDFs, ask questions, and get answers with source page numbers.
 
-**Status: Phase 8 of 9 (rate limits, evaluation, logging).** Not deployed yet.
+**Status: deployed on Vercel.**
 
 ## Problem statement
 Finding one fact in long documents is slow, and a normal chatbot has not read your
@@ -23,13 +25,13 @@ files. Samvaad AI will answer from your documents and show where each answer cam
 | Login tokens and Row Level Security | Done |
 | Web page: sign up, log in, upload, delete, streamed chat | Done |
 | Rate limits, request logging, evaluation | Done |
-| Deployment | Planned |
+| Deployment on Vercel | Done |
 
 ## Technology stack
 Python 3.12, LangChain, Google Gemini API, pypdf, Supabase (Postgres + pgvector), FastAPI, Uvicorn, Pydantic, pytest.
 Supabase Auth.
 HTML, CSS, JavaScript (no build step).
-Planned: Vercel.
+Hosted on Vercel.
 
 ## Architecture
 Current:
