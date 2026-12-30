@@ -1051,7 +1051,7 @@ Result of the run with gemini-3.5-flash-lite (12 chunks, top_k 4, 18 questions):
 | Security headers in `vercel.json` | CDN files do not pass through the app middleware |
 | Default model `gemini-3.5-flash-lite` | The larger model often timed out |
 
-The app is live at https://samvaad-ai-flame.vercel.app. After the first deployment these were checked: the page and its files load, `/api/health` answers, `/api/config` returns only public values, private endpoints return 401 without or with a false token, and the security headers are present.
+The app is live at https://samvaad-ai-flame.vercel.app. After the first deployment these were checked: the page and its files load, `/api/health` answers, `/api/config` returns only public values, private endpoints return 401 without or with a false token, and the security headers are present. Login, upload and chat were then checked on the live site.
 
 The web app needs only the publishable key, so the secret key is not set on Vercel. `.env` is ignored by Git.
 
