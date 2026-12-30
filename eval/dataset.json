@@ -1,0 +1,37 @@
+{
+  "description": "Fictional company documents with deliberately similar topics, so that retrieval can go wrong.",
+  "pages": [
+    {"page": 1, "text": "Annual leave. Every full-time employee receives 18 paid leave days in a calendar year, credited at one and a half days per month. Up to 8 unused days carry forward to the next year."},
+    {"page": 2, "text": "Sick leave. Employees receive 10 paid sick days each year. A medical certificate is required for an illness longer than two consecutive days. Unused sick days do not carry forward."},
+    {"page": 3, "text": "Parental leave. A primary caregiver receives 26 weeks of paid leave. A secondary caregiver receives 3 weeks, to be taken within six months of the birth or adoption."},
+    {"page": 4, "text": "Contractors. People engaged on contract are not eligible for paid leave. Their working days and time off are agreed in the individual contract."},
+    {"page": 5, "text": "Remote work. Employees may work from home for up to two days a week after their first three months. While remote they must be reachable between 10 am and 5 pm and use the company VPN."},
+    {"page": 6, "text": "Office hours. The office is open from 8 am to 8 pm on weekdays. Core hours, when everyone should be available, are 11 am to 4 pm."},
+    {"page": 7, "text": "Travel expenses. Travel costs are reimbursed within 15 working days of submitting a claim with receipts. Claims older than 60 days are rejected. The daily meal limit while travelling is 800 rupees."},
+    {"page": 8, "text": "Equipment. Each employee is issued a laptop, which is replaced every four years. A lost or damaged device must be reported to the IT desk within 24 hours."},
+    {"page": 9, "text": "Learning budget. Each employee may spend up to 25000 rupees a year on courses, books and conferences, with prior approval from the manager."},
+    {"page": 10, "text": "Notice period. An employee who resigns must give 60 days of notice. During the first six months of employment the notice period is 15 days."},
+    {"page": 11, "text": "Performance reviews. Reviews take place twice a year, in April and October. Salary changes are announced after the April review."},
+    {"page": 12, "text": "Referral bonus. A bonus of 40000 rupees is paid when a referred candidate completes three months. Members of the hiring team are not eligible."}
+  ],
+  "cases": [
+    {"question": "How many paid leave days does a full-time employee get in a year?", "page": 1, "expect": ["18"]},
+    {"question": "How many unused annual leave days can I take into next year?", "page": 1, "expect": ["8"]},
+    {"question": "When do I need a doctor's note for being ill?", "page": 2, "expect": ["two", "2"]},
+    {"question": "How long is paid leave for the main caregiver of a new baby?", "page": 3, "expect": ["26"]},
+    {"question": "Do contract workers get paid holidays?", "page": 4, "expect": ["not eligible", "not "]},
+    {"question": "How many days a week can I work from home?", "page": 5, "expect": ["two", "2"]},
+    {"question": "What are the core hours in the office?", "page": 6, "expect": ["11"]},
+    {"question": "How much can I spend on food per day on a business trip?", "page": 7, "expect": ["800"]},
+    {"question": "After how long are travel claims refused?", "page": 7, "expect": ["60"]},
+    {"question": "What should I do if my laptop is stolen?", "page": 8, "expect": ["24"]},
+    {"question": "Is there money for training courses?", "page": 9, "expect": ["25000", "25,000"]},
+    {"question": "What is the notice period for someone who joined two months ago?", "page": 10, "expect": ["15"]},
+    {"question": "In which months are performance reviews held?", "page": 11, "expect": ["April"]},
+    {"question": "What do I get for recommending a friend who is hired?", "page": 12, "expect": ["40000", "40,000"]},
+    {"question": "What is the CEO's salary?", "page": null, "expect": []},
+    {"question": "Does the company provide free lunch at the office?", "page": null, "expect": []},
+    {"question": "What is the capital of France?", "page": null, "expect": []},
+    {"question": "How many days of bereavement leave are there?", "page": null, "expect": []}
+  ]
+}

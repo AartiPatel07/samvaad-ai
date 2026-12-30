@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only our own files may run, and requests may go only here or to Supabase. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Samvaad AI answers questions from your PDF documents and cites the page.">
+  <title>Samvaad AI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <!-- Icon set, reused with <use href="#i-name">. -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 32 32">
+      <rect class="logo-tile" width="32" height="32" rx="8"/>
+      <path class="logo-page" d="M9 6h10l6 6v10a2 2 0 0 1-2 2H14l-6 4v-4a1 1 0 0 1-1-1V8a2 2 0 0 1 2-2Z"/>
+      <path class="logo-voice" d="M12.5 14v4M16 11.5v9M19.5 13.5v5"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 4h5v16H8zM14.5 5.2l3.9-1 3.6 14.6-3.9 1z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 0v5h5M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6zM8.8 12l2.3 2.3 4.3-4.4"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3 4.5h8M8 12.5h5"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 24 24"><path d="M4 11v2M8 8v8M12 4v16M16 7v10M20 11v2"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.8v.1"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4zM12 10v4M12 17v.1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></symbol>
+  </svg>
+
+  <noscript><p class="noscript">Samvaad AI needs JavaScript.</p></noscript>
+
+  <!-- ================= Landing page ================= -->
+  <div id="view-landing" class="view" hidden>
+    <header class="site-nav">
+      <div class="wrap">
+        <a class="brand" href="#/"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>Samvaad AI</a>
+        <nav class="site-links" aria-label="Page sections">
+          <button type="button" class="link" data-scroll="features">Features</button>
+          <button type="button" class="link" data-scroll="how">How it works</button>
+          <button type="button" class="link" data-scroll="uses">Use cases</button>
+        </nav>
+        <div class="site-actions">
+          <button type="button" class="icon-button" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon when-light" aria-hidden="true"><use href="#i-moon"/></svg>
+            <svg class="icon when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+          </button>
+          <a class="button ghost hide-small" href="#/signin" data-signed-out>Sign in</a>
+          <a class="button primary" href="#/signup" data-signed-out>Get started</a>
+          <a class="button primary" href="#/app/chat" data-signed-in hidden>Open workspace</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <h1>Let your documents <mark>speak</mark>.</h1>
+        <p class="lead">Upload a PDF, ask a question, and get an answer that cites the exact page.</p>
+        <div class="hero-actions">
+          <a class="button primary large" href="#/signup" data-signed-out>Create your account <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="button primary large" href="#/app/chat" data-signed-in hidden>Open workspace <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="button secondary large" href="#/signin" data-signed-out>Sign in</a>
+        </div>
+
+        <figure class="preview">
+          <div class="preview-window" aria-hidden="true">
+            <div class="preview-side">
+              <span class="brand small"><svg class="logo"><use href="#i-logo"/></svg>Samvaad AI</span>
+              <span class="preview-item active"><svg class="icon"><use href="#i-chat"/></svg>Chat</span>
+              <span class="preview-item"><svg class="icon"><use href="#i-library"/></svg>Library</span>
+              <span class="preview-label">Recent documents</span>
+              <span class="preview-item"><svg class="icon"><use href="#i-file"/></svg>Employee handbook.pdf</span>
+              <span class="preview-item"><svg class="icon"><use href="#i-file"/></svg>Travel policy.pdf</span>
+            </div>
+            <div class="preview-chat">
+              <div class="preview-question">How many paid leaves do I get?</div>
+              <div class="preview-answer">
+                <p>Every full-time employee receives <strong>18 paid leave days</strong> in a calendar year, credited at one and a half days per month.<span class="cite">1</span></p>
+                <div class="source-card"><span class="cite">1</span><span><b>Employee handbook.pdf</b><small>Page 1</small></span></div>
+              </div>
+              <div class="preview-composer">Ask about your documents<span><svg class="icon"><use href="#i-send"/></svg></span></div>
+            </div>
+          </div>
+          <figcaption>Example of an answer with its source.</figcaption>
+        </figure>
+      </section>
+
+      <section id="features" class="band">
+        <div class="wrap">
+          <h2>Built so you can check the answer</h2>
+          <div class="feature-grid">
+            <article><svg class="icon feature-icon" aria-hidden="true"><use href="#i-quote"/></svg><h3>Answers with page numbers</h3><p>Answers point to the file and page they came from, so you can verify them yourself.</p></article>
+            <article><svg class="icon feature-icon" aria-hidden="true"><use href="#i-unknown"/></svg><h3>Says when it does not know</h3><p>It is instructed to use only your documents, and to say so when the answer is not there.</p></article>
+            <article><svg class="icon feature-icon" aria-hidden="true"><use href="#i-stream"/></svg><h3>Replies as they are written</h3><p>Text appears while the model writes it, and you can stop it at any time.</p></article>
+            <article><svg class="icon feature-icon" aria-hidden="true"><use href="#i-shield"/></svg><h3>Separate for every account</h3><p>Sign-in and database security rules keep your documents apart from everyone else's.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="wrap section">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><h3>Upload a PDF</h3><p>Drop in a text-based PDF. It is read, split into passages and indexed.</p></li>
+          <li><h3>Ask in your own words</h3><p>Search works on meaning, so your question need not match the document's wording.</p></li>
+          <li><h3>Check the source</h3><p>Read the answer, then open the cited page in your document to confirm it.</p></li>
+        </ol>
+      </section>
+
+      <section id="uses" class="band">
+        <div class="wrap">
+          <h2>What you can ask about</h2>
+          <dl class="use-list">
+            <div><dt>Policies and handbooks</dt><dd>"What is the notice period? How many days can be carried forward?"</dd></div>
+            <div><dt>Study material</dt><dd>"Where is this term defined? What does the chapter say about its causes?"</dd></div>
+            <div><dt>Manuals and guides</dt><dd>"How do I reset the device? What does this warning mean?"</dd></div>
+            <div><dt>Reports</dt><dd>"What figures are given for last quarter? Which risks are listed?"</dd></div>
+          </dl>
+          <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>This app runs on free AI services that may use submitted text to improve their products. Do not upload confidential or personal documents.</p>
+        </div>
+      </section>
+
+      <section class="wrap cta">
+        <h2>Start with one document</h2>
+        <p>Upload it and ask the question you would otherwise scroll for.</p>
+        <a class="button primary large" href="#/signup" data-signed-out>Create your account</a>
+        <a class="button primary large" href="#/app/library" data-signed-in hidden>Upload a document</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span class="brand small"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>Samvaad AI</span>
+        <span>Let your documents speak.</span>
+        <span class="footer-tech">Built with FastAPI, LangChain, Gemini and Supabase</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= Sign in and sign up ================= -->
+  <div id="view-auth" class="view auth" hidden>
+    <aside class="auth-aside">
+      <a class="brand" href="#/"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>Samvaad AI</a>
+      <p class="auth-tagline">Let your documents <mark>speak</mark>.</p>
+      <ul>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Answers that cite the page</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>A plain "I don't know" when the answer is missing</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Documents separated by account</li>
+      </ul>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-top">
+        <a class="brand auth-brand" href="#/"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>Samvaad AI</a>
+        <button type="button" class="icon-button" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon when-light" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+      <div class="auth-box">
+        <h1 id="auth-title">Welcome back</h1>
+        <p id="auth-subtitle" class="muted">Sign in to your workspace.</p>
+        <form id="auth-form">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+            <button type="button" id="toggle-password" class="icon-button" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+          <p id="password-hint" class="hint" hidden>Use at least 6 characters.</p>
+          <p id="auth-status" class="form-status" role="alert" hidden></p>
+          <button id="auth-submit" type="submit" class="button primary block large">Sign in</button>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-text">New to Samvaad AI?</span> <a id="auth-switch-link" href="#/signup">Create an account</a></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= Workspace ================= -->
+  <div id="view-app" class="view app" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="#/" title="Home"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><span>Samvaad AI</span></a>
+        <button type="button" id="collapse-button" class="icon-button desktop-only" aria-label="Collapse sidebar" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
+        <button type="button" id="drawer-close" class="icon-button mobile-only" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <button type="button" id="new-chat" class="button secondary block" title="New chat"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New chat</span></button>
+      <nav aria-label="Workspace">
+        <a href="#/app/chat" data-nav="chat" title="Chat"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>Chat</span></a>
+        <a href="#/app/library" data-nav="library" title="Library"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg><span>Library</span><em id="document-count"></em></a>
+        <a href="#/app/settings" data-nav="settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-documents">
+        <p>Recent documents</p>
+        <ul id="sidebar-list"></ul>
+      </div>
+      <a class="profile" href="#/app/settings" title="Account">
+        <span class="avatar" data-avatar></span>
+        <span class="profile-email" data-email></span>
+      </a>
+    </aside>
+    <div id="scrim" class="scrim" hidden></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button type="button" id="drawer-open" class="icon-button mobile-only" aria-label="Open menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <h1 id="page-title" tabindex="-1">Chat</h1>
+        <button type="button" class="icon-button" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon when-light" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+      </header>
+
+      <main id="panel-chat" class="panel chat">
+        <div id="thread" class="thread">
+          <div class="column">
+            <div id="chat-empty" class="empty">
+              <svg class="logo big" aria-hidden="true"><use href="#i-logo"/></svg>
+              <h2 id="chat-empty-title">Ask your documents</h2>
+              <p id="chat-empty-text" class="muted"></p>
+              <a id="chat-empty-upload" class="button primary" href="#/app/library" hidden><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Upload your first document</a>
+              <div id="suggestions" class="suggestions" hidden>
+                <button type="button">What are the main rules or policies?</button>
+                <button type="button">What deadlines or time limits are mentioned?</button>
+                <button type="button">What amounts or numbers are stated?</button>
+                <button type="button">Who is responsible for what?</button>
+              </div>
+            </div>
+            <div id="messages" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="composer-wrap">
+          <ul id="chat-uploads" class="uploads column" aria-live="polite"></ul>
+          <form id="ask-form" class="composer column">
+            <ul id="chips" class="chips" aria-label="Searching only these documents"></ul>
+            <div id="scope-menu" class="scope-menu" role="dialog" aria-label="Choose documents to search" hidden>
+              <label for="scope-filter" class="visually-hidden">Search documents by name</label>
+              <input id="scope-filter" type="search" placeholder="Search your documents">
+              <ul id="scope-options"></ul>
+              <div class="scope-actions">
+                <button type="button" id="scope-all" class="text-button">Search all documents</button>
+                <button type="button" id="scope-done" class="text-button">Done</button>
+              </div>
+            </div>
+            <label for="question" class="visually-hidden">Your question</label>
+            <textarea id="question" rows="1" maxlength="1000" placeholder="Ask about your documents"></textarea>
+            <div class="composer-row">
+              <button type="button" id="attach-button" class="icon-button" aria-label="Upload a PDF and ask about it" title="Upload a PDF and ask about it"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></button>
+              <button type="button" id="scope-button" class="scope" aria-haspopup="dialog" aria-expanded="false" hidden><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg><span id="scope-label"></span></button>
+              <span id="counter" class="counter" hidden></span>
+              <button type="submit" id="send-button" class="send" aria-label="Send question" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+              <button type="button" id="stop-button" class="send" aria-label="Stop answering" hidden><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg></button>
+            </div>
+          </form>
+          <p class="disclaimer">Check important answers against the cited page.</p>
+        </div>
+      </main>
+
+      <main id="panel-library" class="panel scroll" hidden>
+        <div class="column wide">
+          <div id="dropzone" class="dropzone">
+            <svg class="icon drop-icon" aria-hidden="true"><use href="#i-upload"/></svg>
+            <p><strong>Drop PDF files here</strong></p>
+            <p class="muted">Text-based PDFs up to <span id="size-limit">4</span> MB each. Scanned pages are not supported.</p>
+            <button type="button" id="browse-button" class="button primary">Choose files</button>
+          </div>
+          <ul id="uploads" class="uploads" aria-live="polite"></ul>
+
+          <div class="toolbar">
+            <h2>Your documents</h2>
+            <div class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><label for="filter" class="visually-hidden">Search documents by name</label><input id="filter" type="search" placeholder="Search by name"></div>
+            <label for="sort" class="visually-hidden">Sort documents</label>
+            <select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name</option></select>
+          </div>
+          <div id="library-state" class="state" role="status"></div>
+          <ul id="document-list" class="documents"></ul>
+        </div>
+      </main>
+
+      <main id="panel-settings" class="panel scroll" hidden>
+        <div class="column">
+          <section class="settings-group">
+            <h2>Profile</h2>
+            <div class="profile-card">
+              <span class="avatar large" data-avatar></span>
+              <div><strong data-email></strong><small id="user-id"></small></div>
+            </div>
+          </section>
+          <section class="settings-group">
+            <h2>Appearance</h2>
+            <fieldset class="segmented">
+              <legend class="visually-hidden">Theme</legend>
+              <label><input type="radio" name="theme" value="light"><span><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Light</span></label>
+              <label><input type="radio" name="theme" value="dark"><span><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Dark</span></label>
+              <label><input type="radio" name="theme" value="system"><span><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>System</span></label>
+            </fieldset>
+          </section>
+          <section class="settings-group">
+            <h2>Your data</h2>
+            <p>Only your account can see your documents. You can delete them at any time in the <a href="#/app/library">Library</a>.</p>
+            <p class="muted">Chats are not saved. Reloading the page clears the conversation.</p>
+            <p class="muted">The free AI service may use submitted text to improve its products, so avoid confidential documents.</p>
+          </section>
+          <section class="settings-group">
+            <h2>Session</h2>
+            <button type="button" id="logout-button" class="button secondary"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <input id="file" type="file" accept=".pdf,application/pdf" multiple hidden>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form id="confirm-form">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" data-answer="cancel">Cancel</button>
+        <button type="button" class="button danger" data-answer="confirm">Delete</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Secrets: never commit
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local documents: may be private
+data/
+.coverage
+
+# Tool settings and deploy metadata
+.claude/
+.vercel/
